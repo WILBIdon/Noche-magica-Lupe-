@@ -1107,6 +1107,9 @@ body.revelado #controles{display:flex}
 const CFG = {
   // Pon el número de WhatsApp con indicativo y sin signos. Ej: "573001234567"
   whatsapp: "573117221175",
+  // URL que termina en "/exec" al implementar herramientas/apps-script-rsvp.gs
+  // en la hoja de Google Sheets. Vacío = no se guarda, solo abre WhatsApp.
+  sheets: "",
   mapa: "https://maps.app.goo.gl/2fYSGDnYkXZ3KeV6A?g_st=aw",
   // 9 de enero de 2027, 7:00 p.m. hora de Colombia
   fiesta: "2027-01-09T19:00:00-05:00"
@@ -1421,6 +1424,13 @@ $("#ir-mapa").href = CFG.mapa;
     let texto = `¡Hola! Soy ${nombre} y confirmo mi asistencia a los quince de Guada el 9 de enero.`;
     texto += ` Vamos ${cuantos} ${cuantos === "1" ? "persona" : "personas"}.`;
     if (nota) texto += ` ${nota}`;
+
+    // Guarda la respuesta en la hoja de cálculo (sin esperar su respuesta:
+    // no-cors no deja leerla, pero la fila igual queda escrita del lado de Google).
+    if (CFG.sheets) {
+      const datos = new URLSearchParams({ nombre, cuantos, nota });
+      fetch(CFG.sheets, { method: "POST", mode: "no-cors", body: datos }).catch(() => {});
+    }
 
     window.open("https://wa.me/" + CFG.whatsapp + "?text=" + encodeURIComponent(texto), "_blank", "noopener");
   });
