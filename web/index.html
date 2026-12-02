@@ -1124,6 +1124,19 @@ const v1 = $("#v1"), v2 = $("#v2"), v3 = $("#v3");
 const musica = $("#musica");
 const suave = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* v1 arranca con preload="none" para no competir con la portada por ancho
+   de banda apenas carga la página. Pero no hay que esperar al toque: en
+   cuanto el navegador queda libre (la portada ya pintó), empieza a bajarlo
+   solo, de fondo — mientras la persona lee "Toca para abrir" ya va ganando
+   tiempo. Si tiene ahorro de datos activo, se respeta y no se adelanta nada. */
+(function(){
+  const con = navigator.connection || navigator.webkitConnection;
+  if (con && (con.saveData || /2g/.test(con.effectiveType || ""))) return;
+  const precargar = () => { v1.preload = "auto"; };
+  if ("requestIdleCallback" in window) requestIdleCallback(precargar, { timeout: 2000 });
+  else setTimeout(precargar, 1200);
+})();
+
 let yaAbrio = false;   // una vez abierta la tarjeta, ninguna escena puede volver a taparla
 function mostrar(el){
   Object.values(esc).forEach(e => e.classList.remove("viva"));
