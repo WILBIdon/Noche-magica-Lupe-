@@ -427,7 +427,7 @@ body.revelado{overflow-y:auto; overflow-x:hidden}
 .portico::before{
   content:""; position:absolute; z-index:-1; pointer-events:none;
   inset:-10% -10%;
-  background:radial-gradient(62% 56% at 50% 48%, rgba(3,10,22,.78) 0%, rgba(3,10,22,.4) 58%, rgba(3,10,22,0) 80%);
+  background:radial-gradient(62% 56% at 50% 48%, rgba(3,10,22,.86) 0%, rgba(3,10,22,.5) 58%, rgba(3,10,22,0) 82%);
 }
 .pergamino > *{
   opacity:0; transform:translateY(16px);
@@ -459,19 +459,20 @@ body.revelado{overflow-y:auto; overflow-x:hidden}
   color:var(--oro-vivo);
   text-shadow:0 2px 8px rgba(3,8,17,.95), 0 0 26px rgba(3,8,17,.8);
   text-wrap:balance;
+  -webkit-text-stroke:.4px rgba(3,8,17,.55);
 }
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
   .nombre{
-    /* el degradado ya no baja al bronce oscuro: la Italianno es de trazo
-       finísimo y en el celular ese tono desaparecía sobre el palacio */
+    /* el degradado nunca baja del dorado vivo: con sol o brillo de pantalla,
+       el tono --oro apagado se veía oscuro sobre el palacio */
     background:linear-gradient(104deg,
-      var(--oro) 0%, var(--oro-vivo) 24%, #fffaf0 42%,
-      var(--oro-vivo) 60%, var(--oro) 80%, var(--oro-vivo) 100%);
+      var(--oro-vivo) 0%, #fffaf0 28%, var(--oro-vivo) 52%,
+      #fffaf0 76%, var(--oro-vivo) 100%);
     background-size:230% 100%;
     -webkit-background-clip:text; background-clip:text;
     -webkit-text-fill-color:transparent;
     text-shadow:none;
-    filter:drop-shadow(0 2px 7px rgba(3,8,17,1)) drop-shadow(0 1px 2px rgba(3,8,17,.9));
+    filter:drop-shadow(0 2px 9px rgba(3,8,17,1)) drop-shadow(0 1px 3px rgba(3,8,17,1)) drop-shadow(0 0 16px rgba(3,8,17,.6));
     animation:brillo 7s linear infinite;
   }
 }
