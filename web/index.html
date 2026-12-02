@@ -809,14 +809,20 @@ body.revelado #controles{display:flex}
 }
 
 /* El ahorro de batería de Android y el "Reducir movimiento" de iOS activan esto.
-   Antes apagaba TODO y la tarjeta quedaba muerta. Ahora sólo se van los
-   desplazamientos grandes y los destellos; los brillos suaves se quedan. */
+   Antes apagaba TODO (incluido #cortina/#torbellino) y el cambio de escena
+   quedaba sin ningún efecto — en un teléfono con poca batería entrada la
+   noche, eso se veía como "la transición no se ve". Ahora sólo se van los
+   desplazamientos grandes, el humo y el destello; cortina/torbellino se
+   quedan como un brillo dorado estático (sin giro, sin blur), barato de pintar. */
 @media (prefers-reduced-motion:reduce){
   @keyframes latido{0%,100%{opacity:.58}50%{opacity:1}}
   @keyframes respira{0%,100%{transform:translate(-50%,-50%);opacity:.5}50%{transform:translate(-50%,-50%);opacity:.95}}
   @keyframes onda{0%,100%{opacity:0}}
   .pergamino > *{animation:none; opacity:1; transform:none}
-  #humo,#destello,#cortina,#torbellino{display:none}
+  #humo,#destello{display:none}
+  #cortina .estrella,#cortina .polvo,#torbellino .espiral{display:none}
+  #cortina.activa .fogonazo,#cortina.activa .onda{animation:none; opacity:1}
+  #torbellino.activo .nucleo{animation:none; opacity:1}
   .llamado .dedo{animation:none}
   .escena{transition-duration:.35s}
   .deseo:hover,.deseo:focus-visible,.sortija:hover,.btn-flotante:hover{transform:none}
@@ -1101,7 +1107,7 @@ body.revelado #controles{display:flex}
 const CFG = {
   // Pon el número de WhatsApp con indicativo y sin signos. Ej: "573001234567"
   whatsapp: "573002436120",
-  mapa: "https://www.google.com/maps/search/?api=1&query=Finca%20Murano%20San%20Jer%C3%B3nimo%20Antioquia",
+  mapa: "https://maps.app.goo.gl/2fYSGDnYkXZ3KeV6A?g_st=aw",
   // 9 de enero de 2027, 7:00 p.m. hora de Colombia
   fiesta: "2027-01-09T19:00:00-05:00"
 };
@@ -1162,12 +1168,12 @@ function suavizarFinal(v, seg){
 const dest = $("#destello");
 const telon = $("#cortina");
 function transicionar(cambio){
-  if (suave){ cambio(); return; }
   telon.classList.remove("activa");
   void telon.offsetWidth;          // reinicia las animaciones
   telon.classList.add("activa");
-  setTimeout(cambio, 300);         // justo cuando el oro cubre la pantalla
-  setTimeout(() => telon.classList.remove("activa"), 1350);
+  // con "suave" el CSS deja solo un brillo estático (sin giro/blur): más corto
+  setTimeout(cambio, suave ? 180 : 300);
+  setTimeout(() => telon.classList.remove("activa"), suave ? 480 : 1350);
 }
 
 /* ══ iOS: sólo un gesto real desbloquea un <video>. Cebamos el siguiente ══ */
@@ -1321,19 +1327,20 @@ function revelar(){
   yaAbrio = true;
   bajarVoz(v3, 450);
   const remolino = $("#torbellino");
-  if (!suave){
-    remolino.classList.remove("activo"); void remolino.offsetWidth;
-    remolino.classList.add("activo");
-    // en pantalla chica el humo encima del torbellino ahogaba al teléfono
-    if (innerWidth > 544) $("#humo").classList.add("activo");
-  }
+  remolino.classList.remove("activo"); void remolino.offsetWidth;
+  remolino.classList.add("activo");
+  // en pantalla chica el humo encima del torbellino ahogaba al teléfono;
+  // con "suave" el CSS ya deja el torbellino como un brillo estático, sin humo
+  if (!suave && innerWidth > 544) $("#humo").classList.add("activo");
   /* El video salía de pantalla recién a los 760 ms y se quedaba clavado en su
      último fotograma. Ahora se va a los 200 ms, escondido tras el remolino. */
   setTimeout(() => {
     mostrar(null);
     try { v3.pause(); v2.pause(); } catch(e){}
-  }, suave ? 40 : 200);
-  /* la tarjeta aparece mientras el remolino todavía gira, como si lo abriera */
+  }, suave ? 160 : 200);
+  /* la tarjeta aparece mientras el remolino todavía gira, como si lo abriera.
+     Con "suave" se espera un poco más (420ms) para que el brillo estático
+     alcance a verse antes de pasar a la tarjeta. */
   setTimeout(() => {
     document.body.classList.add("revelado");
     $("#tarjeta").classList.add("abierta");
@@ -1341,7 +1348,7 @@ function revelar(){
     chispas();
     parallax();
     ponerMusica(true);
-  }, suave ? 120 : 820);
+  }, suave ? 420 : 820);
   setTimeout(() => {
     $("#humo").classList.remove("activo");
     $("#torbellino").classList.remove("activo");
